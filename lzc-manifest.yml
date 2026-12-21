@@ -1,0 +1,28 @@
+application:
+  subdomain: yunn
+  background_task: true
+  upstreams:
+    - location: /
+      backend: http://host.lzcapp:7878/
+services:
+  core:
+    image: ghcr.io/ca-x/yunn-core:0.1.0
+    network_mode: host
+    run_as: "10001:10001"
+    entrypoint: /bin/sh
+    command: /opt/yunn/start.sh
+    environment:
+      - 'YUNN_DOMAIN={{.S.AppDomain}}'
+      - 'YUNN_LICENSE_B64={{ .U.license_token | b64enc }}'
+      - SQLITE_TMPDIR=/data
+    binds:
+      - /lzcapp/pkg/content:/opt/yunn:ro
+      - /lzcapp/var/core:/data
+      - /lzcapp/media/Music:/music:ro
+ext_config:
+  enable_media_access: true
+usage: |
+  需要有效的韵声授权凭证。请授予媒体读取权限并将音乐放到媒体目录的 Music 子目录。
+  初次连接请在 core 容器终端执行 yunn-core pin /data/yunn.toml，在网页中输入一次性配对码。
+  管理员请使用 yunn-core admin-pin /data/yunn.toml 并在独立浏览器配置中配对。
+  使用宿主网络，保留 host.lzcapp 的 TCP 7878 端口。不要将该端口转发到公网。

@@ -1,0 +1,66 @@
+version: 1
+project:
+  root: .
+  build_config: lzc-build.yml
+  package_file: package.yml
+  output: dist/application.lpk
+  target_arch: amd64
+update:
+  strategy: publish
+  sync_homepage: true
+  sync_license: true
+  allow_downgrade: false
+  version_source:
+    type: image
+    image: core
+release:
+  cleanup:
+    enabled: true
+    keep_latest: 1000
+  use_github_release_notes: false
+  store_changelog_format: plain
+  changelog_template: "更新韵声至 {{.Version}}，支持电脑与手机浏览器播放本地曲库。"
+build:
+  run_buildscript: false
+images:
+  - id: core
+    target: service
+    service: core
+    source: ghcr.io/ca-x/yunn-core
+    channel: stable
+    sort: semver
+    tag_regex: '^\d+\.\d+\.\d+$'
+    delivery:
+      mode: lazycat
+stores:
+  official:
+    enabled: true
+    create_if_missing: true
+    continue_if_newer_version: true
+    skip_if_version_exists: true
+    retry:
+      enabled: true
+    application:
+      language: zh
+      name: 韵声
+      brief: 在电脑和手机上播放微服里的本地音乐
+      description: 韵声自动整理本地音乐的专辑、艺人与封面，支持搜索、收藏、歌单、播放队列及五款播放主题。使用前需要有效的韵声授权凭证、媒体读取权限和一次性配对码。音乐由浏览器本机播放，不需要在微服连接声卡。
+      keywords: 音乐,播放器,曲库,FLAC,歌单
+      source: https://github.com/ca-x/yunn
+      source_author: ca-x
+      support_pc: true
+      support_mobile: true
+      screenshot_pc_files:
+        - .github/screenshots/pc-library.png
+        - .github/screenshots/pc-album-slide.png
+        - .github/screenshots/pc-dark.png
+      screenshot_mobile_files:
+        - .github/screenshots/phone-library.png
+        - .github/screenshots/phone-album.png
+        - .github/screenshots/phone-album-slide.png
+  private:
+    enabled: true
+    skip_if_version_exists: true
+    resolve_by_name: false
+    name: 韵声
+    summary: 播放本地音乐，支持电脑和手机浏览器。需要有效的韵声授权凭证。

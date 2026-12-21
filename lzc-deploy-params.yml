@@ -1,0 +1,11 @@
+params:
+  - id: license_token
+    type: secret
+    name: Yunn license token
+    description: Paste your valid Yunn license token. Do not enter a pairing PIN or signing key.
+    optional: false
+locales:
+  zh:
+    license_token:
+      name: 韵声授权凭证
+      description: 填写已取得的有效授权凭证，不是配对码、验签公钥或签名私钥。

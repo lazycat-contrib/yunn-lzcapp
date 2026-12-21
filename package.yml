@@ -1,0 +1,20 @@
+package: community.lazycat.app.yunn
+version: 0.1.0
+name: Yunn
+description: Browse and play a local music collection from a desktop or mobile browser. A valid Yunn license is required.
+author: ca-x
+license: AGPL-3.0
+homepage: https://github.com/ca-x/yunn
+min_os_version: 1.6.3
+permissions:
+  required:
+    - net.host
+  optional:
+    - media.read
+locales:
+  zh:
+    name: 韵声
+    description: 在电脑和手机浏览器里浏览本地音乐、播放专辑、管理歌单。使用前需取得有效的韵声授权。
+  en:
+    name: Yunn
+    description: Browse your local albums and manage playback and playlists in a desktop or mobile browser. Requires a Yunn license.

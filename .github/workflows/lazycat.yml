@@ -1,0 +1,26 @@
+name: LazyCat LPK
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the latest stable Core image to both stores after deployment verification
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  lazycat:
+    if: github.ref == 'refs/heads/main'
+    uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
+    with:
+      operation: auto
+      config: .github/lazycat-action.yml
+      dry-run: ${{ !inputs.publish }}
+      versioned-release-asset: true
+    secrets:
+      LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}
+      APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
+      APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
+      PRIVATE_STORE_GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}

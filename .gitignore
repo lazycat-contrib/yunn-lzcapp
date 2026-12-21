@@ -1,0 +1,7 @@
+*.lpk
+dist/
+.env
+*.token
+*.secret
+*.key
+*.pem
