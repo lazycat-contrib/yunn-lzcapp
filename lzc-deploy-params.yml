@@ -3,7 +3,8 @@ params:
     type: string
     name: Host TCP port
     description: Choose a free port from 1024 to 65535, e.g. 7878 for the first admin and 7879 for the next. Each instance needs its own port.
-    optional: false
+    default_value: "7878"
+    optional: true
 locales:
   zh:
     host_port:

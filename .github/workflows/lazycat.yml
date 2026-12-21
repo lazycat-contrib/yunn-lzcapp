@@ -1,5 +1,7 @@
 name: LazyCat LPK
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -11,13 +13,38 @@ permissions:
   contents: write
   pull-requests: write
 jobs:
-  lazycat:
+  upstream:
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Wait for a compatible Core image and matching client release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          access=$(curl -fsS --retry 3 'https://ghcr.io/token?service=ghcr.io&scope=repository:ca-x/yunn-core:pull' | jq -er .token)
+          echo "::add-mask::$access"
+          latest=$(curl -fsS --retry 3 -H "Authorization: Bearer $access" 'https://ghcr.io/v2/ca-x/yunn-core/tags/list?n=1000' |
+            jq -r '.tags[] | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' | sort -V | tail -1)
+          released=$(gh api repos/ca-x/yunn/releases/latest --jq '.tag_name')
+          if [[ -z "$latest" || "$latest" == 0.1.0 || "$released" != "core-v$latest" ]]; then
+            echo "Waiting for matching releases after 0.1.0 (image: $latest, clients: $released)."
+            exit 0
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+  lazycat:
+    needs: upstream
+    if: needs.upstream.outputs.ready == 'true'
     uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
     with:
       operation: auto
       config: .github/lazycat-action.yml
-      dry-run: ${{ !inputs.publish }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
       versioned-release-asset: true
     secrets:
       LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}

@@ -2,10 +2,28 @@ application:
   subdomain: yunn
   multi_instance: true
   background_task: true
+  entries:
+    - id: main
+      title: 韵声
+      path: /
   upstreams:
     - location: /
-      backend: 'http://host.lzcapp:{{ .U.host_port | int }}/'
+      backend: 'http://core.community.lazycat.app.yunn.lzcapp:{{ .U.host_port | default "7878" | int }}/'
   injects:
+    - id: yunn-login
+      on: request
+      auth_required: true
+      when: ["/api/web/session"]
+      do:
+        - src: |
+            ctx.headers.del("X-Yunn-Gateway");
+            if (!ctx.safe_uid || ctx.safe_uid !== {{ .S.DeployUID | toString | toJson }} ||
+                ctx.request.method !== "POST" || ctx.request.path !== "/api/web/session" ||
+                ctx.headers.get("Origin") !== "https://{{ .S.AppDomain }}") {
+              ctx.response.send(403, "Open your own Yunn instance from LazyCat.");
+              return;
+            }
+            ctx.headers.set("X-Yunn-Gateway", "{{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}");
     - id: yunn-file-picker
       on: browser
       auth_required: true
@@ -21,10 +39,11 @@ application:
       do:
         - src: |
             const domain = "{{ .S.AppDomain }}";
-            const box = /^[a-z0-9-]+\.([a-z0-9-]+\.heiyu\.space)$/i.exec(domain);
+            const box = /^[a-z0-9-]+\.([a-z0-9.-]+\.heiyu\.space)$/i.exec(domain);
             const origin = ctx.headers.get("Origin");
             const sameSite = ctx.headers.get("Sec-Fetch-Site") === "same-origin";
-            if (!ctx.safe_uid || !box || (origin ? origin !== "https://" + domain : !sameSite)) {
+            if (!ctx.safe_uid || ctx.safe_uid !== {{ .S.DeployUID | toString | toJson }} ||
+                !box || (origin ? origin !== "https://" + domain : !sameSite)) {
               ctx.response.send(403, "Open the file picker from Yunn.");
               return;
             }
@@ -52,6 +71,7 @@ application:
             ctx.headers.del("Cookie");
             if (cookies.length) ctx.headers.set("Cookie", cookies.join("; "));
             ctx.headers.del("Authorization");
+            ctx.headers.del("X-Yunn-Gateway");
             ctx.headers.del("Origin");
             ctx.headers.del("Referer");
             ctx.proxy.to("https://file." + box[1], {
@@ -64,20 +84,21 @@ services:
     image: registry.lazycat.cloud/czyt/ca-x/yunn-core:ab190940d4b53a64
     network_mode: host
     run_as: "10001:10001"
-    entrypoint: /bin/sh
-    command: /opt/yunn/start.sh
+    entrypoint: /usr/local/bin/yunn-core
+    command: lazycat
     environment:
       - 'YUNN_DOMAIN={{.S.AppDomain}}'
-      - 'YUNN_PORT={{ .U.host_port | int }}'
-      - SQLITE_TMPDIR=/data
+      - 'YUNN_PORT={{ .U.host_port | default "7878" | int }}'
+      - 'YUNN_INSTANCE={{ .S.DeployUID | toString | sha256sum }}'
+      - 'YUNN_LAZYCAT_KEY={{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}'
+      - 'SQLITE_TMPDIR=/data/{{ .S.DeployUID | toString | sha256sum }}'
     binds:
-      - /lzcapp/pkg/content:/opt/yunn:ro
-      - '/lzcapp/var/core/{{ .S.DeployUID | toString | sha256sum }}:/data'
-      - /lzcapp/media/Music:/music:ro
+      - /lzcapp/run/mnt/home/music:/music
+      - /lzcapp/var/core:/data
 ext_config:
-  enable_media_access: true
+  enable_document_access: true
 usage: |
-  标准版免费，无需注册，支持 2 个 Web 配对（含管理员）。请授予媒体读取权限并将音乐放到媒体目录的 Music 子目录。
-  首次在 core 容器终端执行 yunn-core admin-pin /data/yunn.toml，在独立浏览器中输入一次性配对码。普通配对使用 yunn-core pin /data/yunn.toml。
-  如需购买、续期、迁移或导入授权，打开「设置 → Core 管理 → 版本与升级」。
-  仅管理员可见，每位管理员有独立实例。使用宿主网络，每个实例须选用不同的空闲 TCP 端口（1024–65535），不要转发到公网。
+  允许宿主网络和文稿访问，在个人网盘 music 目录放入音乐，从启动器打开即自动登录。旧版媒体目录的歌曲请先复制到这里。
+  标准版免费，无需注册，支持 2 个 Web 配对（含管理员）。名额用完后可选择替换旧设备。
+  在「设置 → Core 管理 → 版本与升级」购买、续期、迁移或从网盘、本地导入授权。
+  仅管理员可见，每人独立实例。宿主端口默认 7878，其他实例请指定不同的空闲 TCP 端口（1024–65535），不要转发到公网。

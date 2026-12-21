@@ -10,8 +10,8 @@ admin_only: true
 permissions:
   required:
     - net.host
-  optional:
-    - media.read
+    - document.read
+    - document.write
 locales:
   zh:
     name: 韵声
