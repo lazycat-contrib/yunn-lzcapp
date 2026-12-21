@@ -1,4 +1,9 @@
 params:
+  - id: host_port
+    type: string
+    name: Host TCP port
+    description: Choose a free port from 1024 to 65535, e.g. 7878 for the first admin and 7879 for the next. Each instance needs its own port.
+    optional: false
   - id: license_token
     type: secret
     name: Yunn license token
@@ -6,6 +11,9 @@ params:
     optional: false
 locales:
   zh:
+    host_port:
+      name: 宿主机 TCP 端口
+      description: 每位管理员请选择不同的空闲端口（1024–65535）。例如首个实例填 7878，第二个填 7879。使用十进制整数，不加前导零。
     license_token:
       name: 韵声授权凭证
       description: 填写已取得的有效授权凭证，不是配对码、验签公钥或签名私钥。

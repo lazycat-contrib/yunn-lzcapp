@@ -6,6 +6,7 @@ author: ca-x
 license: AGPL-3.0
 homepage: https://github.com/ca-x/yunn
 min_os_version: 1.6.3
+admin_only: true
 permissions:
   required:
     - net.host
