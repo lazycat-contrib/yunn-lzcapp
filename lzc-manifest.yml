@@ -5,6 +5,59 @@ application:
   upstreams:
     - location: /
       backend: 'http://host.lzcapp:{{ .U.host_port | int }}/'
+  injects:
+    - id: yunn-file-picker
+      on: browser
+      auth_required: true
+      when: ["/*"]
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+          params:
+            fileBridgeRoot: /__lazycat_file_bridge
+    - id: lazycat-file-bridge
+      on: request
+      auth_required: true
+      when: ["/__lazycat_file_bridge/*"]
+      do:
+        - src: |
+            const domain = "{{ .S.AppDomain }}";
+            const box = /^[a-z0-9-]+\.([a-z0-9-]+\.heiyu\.space)$/i.exec(domain);
+            const origin = ctx.headers.get("Origin");
+            const sameSite = ctx.headers.get("Sec-Fetch-Site") === "same-origin";
+            if (!ctx.safe_uid || !box || (origin ? origin !== "https://" + domain : !sameSite)) {
+              ctx.response.send(403, "Open the file picker from Yunn.");
+              return;
+            }
+            if (!["GET", "HEAD", "PUT"].includes(ctx.request.method)) {
+              ctx.response.send(405, "Unsupported file operation.");
+              return;
+            }
+            const prefix = "/__lazycat_file_bridge/";
+            const path = ctx.request.path;
+            const invalidSegment = segment => {
+              for (let depth = 0; depth < 4; depth++) {
+                const decoded = segment.replace(/%(25|2e|2f|5c|00)/gi,
+                  (match, hex) => String.fromCharCode(parseInt(hex, 16)));
+                if (decoded === segment) return segment === "." || segment === ".." || /[\/\\\0]/.test(segment);
+                segment = decoded;
+              }
+              return true;
+            };
+            if (!path.startsWith(prefix) || path.slice(prefix.length).split("/").some(invalidSegment)) {
+              ctx.response.send(400, "Invalid file path.");
+              return;
+            }
+            const cookies = String(ctx.headers.get("Cookie") || "").split(";")
+              .map(part => part.trim()).filter(part => part && !part.startsWith("user_auth="));
+            ctx.headers.del("Cookie");
+            if (cookies.length) ctx.headers.set("Cookie", cookies.join("; "));
+            ctx.headers.del("Authorization");
+            ctx.headers.del("Origin");
+            ctx.headers.del("Referer");
+            ctx.proxy.to("https://file." + box[1], {
+              path: "/files/home/" + path.slice(prefix.length),
+              query: "", use_target_host: true, timeout_ms: 120000, on_fail: "error"
+            });
 services:
   core:
     image: ghcr.io/ca-x/yunn-core:0.1.0
@@ -15,7 +68,6 @@ services:
     environment:
       - 'YUNN_DOMAIN={{.S.AppDomain}}'
       - 'YUNN_PORT={{ .U.host_port | int }}'
-      - 'YUNN_LICENSE_B64={{ .U.license_token | b64enc }}'
       - SQLITE_TMPDIR=/data
     binds:
       - /lzcapp/pkg/content:/opt/yunn:ro
@@ -24,7 +76,7 @@ services:
 ext_config:
   enable_media_access: true
 usage: |
-  需要有效的韵声授权凭证。请授予媒体读取权限并将音乐放到媒体目录的 Music 子目录。
-  初次连接请在 core 容器终端执行 yunn-core pin /data/yunn.toml，在网页中输入一次性配对码。
-  管理员请使用 yunn-core admin-pin /data/yunn.toml 并在独立浏览器配置中配对。
+  标准版免费，无需注册，支持 2 个 Web 配对（含管理员）。请授予媒体读取权限并将音乐放到媒体目录的 Music 子目录。
+  首次在 core 容器终端执行 yunn-core admin-pin /data/yunn.toml，在独立浏览器中输入一次性配对码。普通配对使用 yunn-core pin /data/yunn.toml。
+  如需购买、续期、迁移或导入授权，打开「设置 → Core 管理 → 版本与升级」。
   仅管理员可见，每位管理员有独立实例。使用宿主网络，每个实例须选用不同的空闲 TCP 端口（1024–65535），不要转发到公网。

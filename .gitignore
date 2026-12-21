@@ -2,6 +2,7 @@
 dist/
 .env
 *.token
+*.vk
 *.secret
 *.key
 *.pem

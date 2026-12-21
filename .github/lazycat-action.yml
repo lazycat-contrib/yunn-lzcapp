@@ -19,7 +19,7 @@ release:
     keep_latest: 1000
   use_github_release_notes: false
   store_changelog_format: plain
-  changelog_template: "更新韵声至 {{.Version}}，支持电脑与手机浏览器播放本地曲库。"
+  changelog_template: "更新韵声至 {{.Version}}，标准版免费支持 2 个 Web 配对，管理员可购买或续期授权。"
 build:
   run_buildscript: false
 images:
@@ -44,7 +44,7 @@ stores:
       language: zh
       name: 韵声
       brief: 在电脑和手机上播放微服里的本地音乐
-      description: 韵声自动整理本地音乐的专辑、艺人与封面，支持搜索、收藏、歌单、播放队列及六款播放主题。仅管理员可见，每个实例须选择不同的宿主机端口。使用前需要有效的韵声授权凭证、媒体读取权限和一次性配对码。音乐由浏览器本机播放，不需要在微服连接声卡。
+      description: 韵声自动整理本地音乐的专辑、艺人与封面，支持搜索、收藏、歌单、播放队列及六款播放主题。标准版免费，无需注册，每个实例支持 2 个 Web 配对，可在 Core 管理中购买升级。仅管理员可见，每个实例须选择不同的宿主机端口。使用前需要媒体读取权限和一次性配对码。音乐由浏览器本机播放，不需要在微服连接声卡。
       keywords: 音乐,播放器,曲库,FLAC,歌单
       source: https://github.com/ca-x/yunn
       source_author: ca-x
@@ -63,4 +63,4 @@ stores:
     skip_if_version_exists: true
     resolve_by_name: false
     name: 韵声
-    summary: 播放本地音乐，支持电脑和手机浏览器。需要有效的韵声授权凭证。
+    summary: 播放本地音乐，支持电脑和手机浏览器。标准版免费，支持 2 个 Web 配对，可选付费升级。

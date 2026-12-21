@@ -4,7 +4,6 @@ umask 077
 case "${YUNN_DOMAIN:-}" in
   ''|*[!a-zA-Z0-9.-]*) echo 'Invalid application domain' >&2; exit 1 ;;
 esac
-: "${YUNN_LICENSE_B64:?A Yunn license is required}"
 case "${YUNN_PORT:-}" in
   ''|0*|*[!0-9]*|??????*) echo 'Invalid host port' >&2; exit 1 ;;
 esac
@@ -21,13 +20,6 @@ test -d /music && test -r /music && test -x /music || {
   exit 1
 }
 cd /data
-token=$(mktemp .license.XXXXXX)
-trap 'rm -f "$token"' EXIT
-printf %s "$YUNN_LICENSE_B64" | base64 -d > "$token"
-unset YUNN_LICENSE_B64
-test -s "$token"
-mv -f "$token" license.token
-trap - EXIT
 cat > yunn.toml <<EOF
 listen = "$address:$YUNN_PORT"
 origin = "https://$YUNN_DOMAIN"
