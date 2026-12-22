@@ -36,11 +36,6 @@ jobs:
             echo "Waiting for matching releases after 0.1.0 (image: $latest, clients: $released)."
             exit 0
           fi
-          # The published v0.3.2 asset failed official pre-render. Never re-submit it.
-          if [[ "$latest" == 0.3.2 ]]; then
-            echo 'Waiting for the next Core release to package the wizard fix.'
-            exit 0
-          fi
           echo 'ready=true' >> "$GITHUB_OUTPUT"
   lazycat:
     needs: upstream
