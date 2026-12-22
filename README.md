@@ -29,6 +29,8 @@
 
 [官方文件选择器脚本](https://developer.lazycat.cloud/lazycat-injects/lzc-file-chooser-inject.js) 保留上游依赖声明，SHA-256 为 `4da22e7d0b3167de57a63cb5f31af13a2e98292a17c344ca71bce70331d453b5`。发布前在微服上检查本地文件、网盘和共享目录的授权文件读写。
 
+官方商店在未提供向导参数时也会预渲染清单。此时使用 `music`、`admin` 和按实例生成的独立密钥；正常安装仍要求向导中的三个必填项。不要用固定密码作为预渲染默认值。
+
 ## 构建与发布
 
 ```sh
@@ -39,4 +41,4 @@ npx --yes --package=@lazycatcloud/lzc-cli@2.0.9 lzc-cli project release -o dist/
 
 本地 LPK 只供核对配置，不内嵌镜像。请先确认 `ghcr.io/ca-x/yunn-core` 的目标稳定版可匿名拉取，在目标微服验证安装、启动、配对、播放、重启及升级数据保留。
 
-[LazyCat LPK](https://github.com/lazycat-contrib/yunn-lzcapp/actions/workflows/lazycat.yml) 每 6 小时（UTC 00:17、06:17、12:17、18:17）检查一次。仅当最新稳定镜像和客户端 Release 版本一致且不是 0.1.0 时，自动转存镜像、生成版本化 LPK 和 GitHub Release，提交懒猫官方审核并同步喵喵商店。相同版本可补交缺失的商店记录。普通推送不发布。手动选择 `main` 默认 `publish=false` 仅预检，勾选才发布。以各商店实际审核与可见状态为准。
+[LazyCat LPK](https://github.com/lazycat-contrib/yunn-lzcapp/actions/workflows/lazycat.yml) 每 6 小时（UTC 00:17、06:17、12:17、18:17）检查一次。仅当最新稳定镜像和客户端 Release 版本一致且不是 0.1.0 或 0.3.2 时，自动转存镜像、生成版本化 LPK 和 GitHub Release，提交懒猫官方审核并同步喵喵商店。相同版本可补交缺失的商店记录。0.3.2 的安装包已在喵喵商店分发，官方预渲染失败，不重复提交该包。普通推送不发布。手动选择 `main` 默认 `publish=false` 仅预检，勾选才发布。以各商店实际审核与可见状态为准。

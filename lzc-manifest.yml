@@ -24,13 +24,15 @@ application:
               ctx.response.send(403, "Open your own Yunn instance from LazyCat.");
               return;
             }
-            {{ if or (ne .U.admin_username (trim .U.admin_username)) (not (regexMatch `^[^:\p{Cc}]{1,64}$` .U.admin_username)) }}
+            {{ $username := .U.admin_username | default "admin" }}
+            {{ $password := .U.admin_password | default (stable_secret (printf "yunn-admin-%v" .S.DeployUID) | sha256sum) }}
+            {{ if or (ne $username (trim $username)) (not (regexMatch `^[^:\p{Cc}]{1,64}$` $username)) }}
             {{ fail "Invalid Yunn administrator username / 韵声管理员账号格式有误" }}
             {{ end }}
-            {{ if or (empty (trim .U.admin_password)) (not (regexMatch `(?s)^.{12,128}$` .U.admin_password)) }}
+            {{ if or (empty (trim $password)) (not (regexMatch `(?s)^.{12,128}$` $password)) }}
             {{ fail "Use a 12–128 character password / 韵声密码须为 12–128 个字符" }}
             {{ end }}
-            ctx.headers.set("Authorization", "Basic {{ printf "%s:%s" .U.admin_username .U.admin_password | b64enc }}");
+            ctx.headers.set("Authorization", "Basic {{ printf "%s:%s" $username $password | b64enc }}");
             ctx.headers.set("X-Yunn-Gateway", "{{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}");
     - id: yunn-file-picker
       on: browser
@@ -98,11 +100,11 @@ services:
       - 'YUNN_DOMAIN={{.S.AppDomain}}'
       - 'YUNN_PORT={{ .U.host_port | default "7878" | int }}'
       - 'YUNN_INSTANCE={{ .S.DeployUID | toString | sha256sum }}'
-      - 'YUNN_LAZYCAT_ADMIN_B64={{ printf "%s:%s" .U.admin_username .U.admin_password | b64enc }}'
+      - 'YUNN_LAZYCAT_ADMIN_B64={{ printf "%s:%s" $username $password | b64enc }}'
       - 'YUNN_LAZYCAT_KEY={{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}'
       - 'SQLITE_TMPDIR=/data/{{ .S.DeployUID | toString | sha256sum }}'
     binds:
-      - '/lzcapp/run/mnt/home/{{ if not (regexMatch `^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*(/[\p{L}\p{N}_-][\p{L}\p{N}_. -]*)*$` .U.music_dir) }}{{ fail "Invalid music directory / 请填写个人网盘内的相对目录" }}{{ end }}{{ .U.music_dir }}:/music'
+      - '/lzcapp/run/mnt/home/{{ $music := .U.music_dir | default "music" }}{{ if not (regexMatch `^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*(/[\p{L}\p{N}_-][\p{L}\p{N}_. -]*)*$` $music) }}{{ fail "Invalid music directory / 请填写个人网盘内的相对目录" }}{{ end }}{{ $music }}:/music'
       - /lzcapp/var/core:/data
 ext_config:
   enable_document_access: true
