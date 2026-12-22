@@ -19,7 +19,7 @@ release:
     keep_latest: 1000
   use_github_release_notes: false
   store_changelog_format: plain
-  changelog_template: "更新韵声至 {{.Version}}：启动后异步扫描，支持首页和管理页手动扫描。安装向导可设置音乐库目录、管理员账号和密码，启动器自动登录。"
+  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.3"}}升级前请停服备份应用数据。曲库分批入库，支持查看进度和取消扫描，改善 FLAC 标签兼容性，新增 MP3、AAC、M4A、Ogg、WAV 和 AIFF 等格式支持。管理员可从侧栏直接进入 Core 管理。{{end}}'
 build:
   run_buildscript: false
 images:
