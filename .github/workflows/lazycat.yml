@@ -21,7 +21,7 @@ jobs:
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:
-      - name: Wait for a compatible Core image and matching client release
+      - name: Check the public Core image against its source tag
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,11 +31,26 @@ jobs:
           echo "::add-mask::$access"
           latest=$(curl -fsS --retry 3 -H "Authorization: Bearer $access" 'https://ghcr.io/v2/ca-x/yunn-core/tags/list?n=1000' |
             jq -r '.tags[] | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' | sort -V | tail -1)
-          released=$(gh api repos/ca-x/yunn/releases/latest --jq '.tag_name')
-          if [[ -z "$latest" || "$latest" == 0.1.0 || "$released" != "core-v$latest" ]]; then
-            echo "Waiting for matching releases after 0.1.0 (image: $latest, clients: $released)."
+          if [[ -z "$latest" || "$latest" == 0.1.0 ]]; then
+            echo 'Waiting for a compatible Core image after 0.1.0.'
             exit 0
           fi
+          revision=$(gh api "repos/ca-x/yunn/commits/refs/tags/core-v$latest" --jq .sha)
+          [[ $revision =~ ^[0-9a-f]{40}$ ]]
+          fetch() {
+            curl -fsSL --retry 3 -H "Authorization: Bearer $access" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json' \
+              "https://ghcr.io/v2/ca-x/yunn-core/$1"
+          }
+          index=$(fetch "manifests/$latest")
+          for arch in amd64 arm64; do
+            digest=$(jq -er --arg arch "$arch" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest' <<<"$index")
+            config=$(fetch "manifests/$digest" | jq -er .config.digest)
+            fetch "blobs/$config" | jq -e --arg arch "$arch" --arg rev "$revision" '
+              .os=="linux" and .architecture==$arch and .config.User=="10001:10001" and
+              .config.Labels["org.opencontainers.image.revision"]==$rev'
+          done
+          echo "Ready: Core $latest ($revision)"
           echo 'ready=true' >> "$GITHUB_OUTPUT"
   lazycat:
     needs: upstream
