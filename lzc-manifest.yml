@@ -98,7 +98,8 @@ services:
     command: lazycat
     environment:
       - 'YUNN_DOMAIN={{.S.AppDomain}}'
-      - 'YUNN_PORT={{ .U.host_port | default "7878" | int }}'
+      - 'YUNN_PORT={{ $web := .U.host_port | default "7878" | toString }}{{ if or (not (regexMatch `^[1-9][0-9]{3,4}$` $web)) (lt (int $web) 1024) (gt (int $web) 65535) }}{{ fail "Invalid Web port / Web 端口须为 1024–65535 的十进制整数" }}{{ end }}{{ $web }}'
+      - 'YUNN_NATIVE_PORT={{ $tcp := .U.native_port | default "7879" | toString }}{{ if and (ne $tcp "0") (or (not (regexMatch `^[1-9][0-9]{3,4}$` $tcp)) (lt (int $tcp) 1024) (gt (int $tcp) 65535) (eq $tcp $web)) }}{{ fail "Invalid desktop port / 原生端口无效或与 Web 冲突" }}{{ end }}{{ $tcp }}'
       - 'YUNN_INSTANCE={{ .S.DeployUID | toString | sha256sum }}'
       - 'YUNN_LAZYCAT_ADMIN_B64={{ printf "%s:%s" $username $password | b64enc }}'
       - 'YUNN_LAZYCAT_KEY={{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}'
@@ -113,4 +114,5 @@ usage: |
   服务启动后在后台分批扫描。可在首页或「Core 管理 → 音乐目录」点「扫描曲库」，查看进度或取消。已入库的曲目会保留。
   标准版免费，无需注册，支持 2 个 Web 配对（含管理员）。名额用完后可选择替换旧设备。
   在「Core 管理 → 版本与升级」购买、续期、迁移或从网盘、本地导入授权。
-  仅管理员可见，每人独立实例。宿主端口默认 7878，其他实例请指定不同的空闲 TCP 端口（1024–65535），不要转发到公网。
+  仅管理员可见，每人独立实例。Web 默认 TCP 7878，桌面端默认 TCP 7879（填 0 关闭）。每个实例请使用不同的空闲端口，不要转发到公网。
+  专业版和旗舰版可在网页设置下载 Windows 客户端。请在同一私有局域网放行 mDNS（UDP 5353）和桌面端口，在「Core 管理」核对指纹并生成原生 PIN。

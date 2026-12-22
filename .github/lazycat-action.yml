@@ -19,7 +19,7 @@ release:
     keep_latest: 1000
   use_github_release_notes: false
   store_changelog_format: plain
-  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.3"}}升级前请停服备份应用数据。曲库分批入库，支持查看进度和取消扫描，改善 FLAC 标签兼容性，新增 MP3、AAC、M4A、Ogg、WAV 和 AIFF 等格式支持。管理员可从侧栏直接进入 Core 管理。{{end}}'
+  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.4"}}升级前请停服备份应用数据。改善大曲库翻页、艺人归并和专辑列表。新增深浅外观、同步歌词和可选自动搜词。专业版和旗舰版支持 Windows 局域网发现和连接，默认 TCP 7879，如已占用请在向导中改端口或填 0 关闭。{{end}}'
 build:
   run_buildscript: false
 images:
