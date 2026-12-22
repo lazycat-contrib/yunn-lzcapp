@@ -16,6 +16,7 @@ application:
       when: ["/api/web/session"]
       do:
         - src: |
+            ctx.headers.del("Authorization");
             ctx.headers.del("X-Yunn-Gateway");
             if (!ctx.safe_uid || ctx.safe_uid !== {{ .S.DeployUID | toString | toJson }} ||
                 ctx.request.method !== "POST" || ctx.request.path !== "/api/web/session" ||
@@ -23,6 +24,13 @@ application:
               ctx.response.send(403, "Open your own Yunn instance from LazyCat.");
               return;
             }
+            {{ if or (ne .U.admin_username (trim .U.admin_username)) (not (regexMatch `^[^:\p{Cc}]{1,64}$` .U.admin_username)) }}
+            {{ fail "Invalid Yunn administrator username / 韵声管理员账号格式有误" }}
+            {{ end }}
+            {{ if or (empty (trim .U.admin_password)) (not (regexMatch `(?s)^.{12,128}$` .U.admin_password)) }}
+            {{ fail "Use a 12–128 character password / 韵声密码须为 12–128 个字符" }}
+            {{ end }}
+            ctx.headers.set("Authorization", "Basic {{ printf "%s:%s" .U.admin_username .U.admin_password | b64enc }}");
             ctx.headers.set("X-Yunn-Gateway", "{{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}");
     - id: yunn-file-picker
       on: browser
@@ -90,15 +98,17 @@ services:
       - 'YUNN_DOMAIN={{.S.AppDomain}}'
       - 'YUNN_PORT={{ .U.host_port | default "7878" | int }}'
       - 'YUNN_INSTANCE={{ .S.DeployUID | toString | sha256sum }}'
+      - 'YUNN_LAZYCAT_ADMIN_B64={{ printf "%s:%s" .U.admin_username .U.admin_password | b64enc }}'
       - 'YUNN_LAZYCAT_KEY={{ stable_secret (printf "yunn-web-%v" .S.DeployUID) | sha256sum }}'
       - 'SQLITE_TMPDIR=/data/{{ .S.DeployUID | toString | sha256sum }}'
     binds:
-      - /lzcapp/run/mnt/home/music:/music
+      - '/lzcapp/run/mnt/home/{{ if not (regexMatch `^[\p{L}\p{N}_-][\p{L}\p{N}_. -]*(/[\p{L}\p{N}_-][\p{L}\p{N}_. -]*)*$` .U.music_dir) }}{{ fail "Invalid music directory / 请填写个人网盘内的相对目录" }}{{ end }}{{ .U.music_dir }}:/music'
       - /lzcapp/var/core:/data
 ext_config:
   enable_document_access: true
 usage: |
-  允许宿主网络和文稿访问，在个人网盘 music 目录放入音乐，从启动器打开即自动登录。旧版媒体目录的歌曲请先复制到这里。
+  允许宿主网络和文稿访问。在向导中设置个人网盘音乐库目录（默认 music）和独立的韵声管理员账号、密码，从启动器打开即可自动登录。
+  服务启动后在后台扫描。向所选目录添加歌曲后，可在首页或「设置 → Core 管理 → 音乐目录」点「扫描曲库」。
   标准版免费，无需注册，支持 2 个 Web 配对（含管理员）。名额用完后可选择替换旧设备。
   在「设置 → Core 管理 → 版本与升级」购买、续期、迁移或从网盘、本地导入授权。
   仅管理员可见，每人独立实例。宿主端口默认 7878，其他实例请指定不同的空闲 TCP 端口（1024–65535），不要转发到公网。

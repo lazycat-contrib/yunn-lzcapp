@@ -1,4 +1,22 @@
 params:
+  - id: music_dir
+    type: string
+    name: Music library directory
+    description: Path relative to your personal drive, e.g. music or Media/Albums. Start each folder name with a letter, number, underscore or hyphen. Spaces and dots are also allowed inside names.
+    default_value: "music"
+    optional: false
+  - id: admin_username
+    type: string
+    name: Yunn administrator
+    description: 1–64 characters, without colons or leading or trailing whitespace. The launcher signs in automatically.
+    default_value: "admin"
+    optional: false
+  - id: admin_password
+    type: secret
+    name: Yunn administrator password
+    description: Use the generated password or choose a separate 12–128 character password. Do not reuse your LazyCat password.
+    default_value: "$random(len=24)"
+    optional: false
   - id: host_port
     type: string
     name: Host TCP port
@@ -7,6 +25,15 @@ params:
     optional: true
 locales:
   zh:
+    music_dir:
+      name: 音乐库目录
+      description: 填写个人网盘内的相对路径，如 music 或 音乐/专辑。每级目录以中英文等文字、数字、下划线或短横线开头，后面还可用空格和点。
+    admin_username:
+      name: 韵声管理员账号
+      description: 1–64 个字符，不含冒号或首尾空白。从懒猫启动器打开时自动登录。
+    admin_password:
+      name: 韵声管理员密码
+      description: 可保留随机密码，或设置 12–128 个字符的独立密码。由网关自动注入，请勿使用懒猫系统密码。
     host_port:
       name: 宿主机 TCP 端口
       description: 每位管理员请选择不同的空闲端口（1024–65535）。例如首个实例填 7878，第二个填 7879。使用十进制整数，不加前导零。

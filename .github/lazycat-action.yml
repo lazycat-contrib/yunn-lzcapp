@@ -19,7 +19,7 @@ release:
     keep_latest: 1000
   use_github_release_notes: false
   store_changelog_format: plain
-  changelog_template: "更新韵声至 {{.Version}}：调整音乐目录挂载，支持懒猫自动登录、设备替换和网盘导入授权。旧版音乐请复制到个人网盘 music 目录。"
+  changelog_template: "更新韵声至 {{.Version}}：启动后异步扫描，支持首页和管理页手动扫描。安装向导可设置音乐库目录、管理员账号和密码，启动器自动登录。"
 build:
   run_buildscript: false
 images:
@@ -45,7 +45,7 @@ stores:
       language: zh
       name: 韵声
       brief: 在电脑和手机上播放微服里的本地音乐
-      description: 韵声自动整理个人网盘 music 目录中的专辑、艺人与封面，支持搜索、收藏、歌单、播放队列及六款播放主题。从启动器打开即可自动登录。标准版免费，无需注册，每个实例支持 2 个 Web 配对，可在 Core 管理中购买升级或从本地、网盘导入授权。仅管理员可见，每个实例须选择不同的宿主机端口。音乐由浏览器本机播放，不需要在微服连接声卡。
+      description: 在安装向导中设置个人网盘音乐库目录（默认 music）和独立管理员账号、密码。韵声在后台整理专辑、艺人与封面，可从首页手动扫描。支持搜索、收藏、歌单、播放队列及六款播放主题。从启动器打开即可自动登录。标准版免费，无需注册，每个实例支持 2 个 Web 配对，可在 Core 管理中购买升级或从本地、网盘导入授权。仅管理员可见，每个实例须选择不同的宿主机端口。音乐由浏览器本机播放，不需要在微服连接声卡。
       keywords: 音乐,播放器,曲库,FLAC,歌单
       source: https://github.com/ca-x/yunn
       source_author: ca-x
