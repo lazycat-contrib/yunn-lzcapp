@@ -21,6 +21,9 @@ jobs:
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check the public Core image against its source tag
         id: check
         env:
@@ -35,7 +38,11 @@ jobs:
             echo 'Waiting for a compatible Core image after 0.1.0.'
             exit 0
           fi
-          revision=$(gh api "repos/ca-x/yunn/commits/refs/tags/core-v$latest" --jq .sha)
+          revision=$(jq -r --arg v "$latest" '.[$v] // empty' .github/core-revisions.json)
+          if [[ -z "$revision" ]]; then
+            revision=$(gh api "repos/ca-x/yunn/commits/refs/tags/server-v$latest" --jq .sha 2>/dev/null ||
+              gh api "repos/ca-x/yunn/commits/refs/tags/core-v$latest" --jq .sha)
+          fi
           [[ $revision =~ ^[0-9a-f]{40}$ ]]
           fetch() {
             curl -fsSL --retry 3 -H "Authorization: Bearer $access" \

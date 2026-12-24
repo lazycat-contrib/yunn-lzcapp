@@ -25,8 +25,8 @@ params:
     optional: true
   - id: native_port
     type: string
-    name: Desktop TLS port
-    description: Use a free TCP port (1024–65535) per instance or 0 to disable desktop access and discovery.
+    name: Native client TLS port
+    description: Use a free TCP port (1024–65535) per instance or 0 to disable desktop and Android access and discovery.
     default_value: "7879"
     optional: true
 locales:
@@ -41,8 +41,8 @@ locales:
       name: 韵声管理员密码
       description: 可保留随机密码，或设置 12–128 个字符的独立密码。由网关自动注入，请勿使用懒猫系统密码。
     native_port:
-      name: 桌面客户端 TLS 端口
-      description: 默认 7879，填 0 关闭原生连接和自动发现。每个实例须使用独立的空闲端口（1024–65535），不能与 Web 端口重复。
+      name: 原生客户端 TLS 端口
+      description: 桌面和 Android 客户端默认使用 7879，填 0 关闭原生连接和自动发现。每个实例须使用独立的空闲端口（1024–65535），不能与 Web 端口重复。
     host_port:
       name: 宿主机 TCP 端口
       description: 每位管理员请选择不同的空闲端口（1024–65535）。例如首个实例填 7878，第二个填 7880。使用十进制整数，不加前导零。

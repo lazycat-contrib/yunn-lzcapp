@@ -1,10 +1,10 @@
 package: community.lazycat.app.yunn
 version: 0.3.18
 name: Yunn
-description: Browse and play local music on desktop and mobile. Free for two paired web clients, no registration required.
+description: Stream your music in a browser. Free for two web pairings. Pro and Flagship add native apps for Windows, macOS, Linux and Android.
 author: ca-x
 license: AGPL-3.0
-homepage: https://ca-x.github.io/yunn-web
+homepage: https://ca-x.github.io/yunn-web/
 min_os_version: 1.6.3
 admin_only: true
 permissions:
@@ -15,7 +15,7 @@ permissions:
 locales:
   zh:
     name: 韵声
-    description: 在电脑和手机浏览器里浏览本地音乐、播放专辑、管理歌单。标准版免费，支持 2 个 Web 配对，无需注册。
+    description: 在浏览器播放微服音乐，标准版免费，含 2 个 Web 配对。专业版和旗舰版支持 Windows、macOS、Linux 和 Android 原生客户端。
   en:
     name: Yunn
-    description: Browse local albums and manage playlists on desktop and mobile. Free for two paired web clients, no registration required.
+    description: Stream your music in a browser. Free for two web pairings. Pro and Flagship add native apps for Windows, macOS, Linux and Android.

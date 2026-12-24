@@ -7,7 +7,7 @@ project:
   target_arch: amd64
 update:
   strategy: publish
-  sync_homepage: true
+  sync_homepage: false
   sync_license: true
   allow_downgrade: false
   version_source:
@@ -19,7 +19,7 @@ release:
     keep_latest: 1000
   use_github_release_notes: false
   store_changelog_format: plain
-  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.4"}}升级前请停服备份应用数据。改善大曲库翻页、艺人归并和专辑列表。新增深浅外观、同步歌词和可选自动搜词。专业版和旗舰版支持 Windows 局域网发现和连接，默认 TCP 7879，如已占用请在向导中改端口或填 0 关闭。{{end}}'
+  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.21"}}新增原生客户端公网连接开关，默认关闭。公网首次配对需输入配对码，已配对设备可添加同一 Core 的其他地址。Android 支持扫码。官网与客户端下载：https://ca-x.github.io/yunn-web/。{{end}}'
 build:
   run_buildscript: false
 images:
@@ -44,10 +44,17 @@ stores:
     application:
       language: zh
       name: 韵声
-      brief: 在电脑和手机上播放微服里的本地音乐
-      description: 在安装向导中设置个人网盘音乐库目录（默认 music）和独立管理员账号、密码。韵声在后台整理专辑、艺人与封面，可从首页手动扫描。支持搜索、收藏、歌单、播放队列及六款播放主题。从启动器打开即可自动登录。标准版免费，无需注册，每个实例支持 2 个 Web 配对，可在 Core 管理中购买升级或从本地、网盘导入授权。仅管理员可见，每个实例须选择不同的宿主机端口。音乐由浏览器本机播放，不需要在微服连接声卡。
-      keywords: 音乐,播放器,曲库,FLAC,歌单
-      source: https://github.com/ca-x/yunn
+      brief: 在浏览器、桌面和 Android 上听微服里的音乐
+      description: |-
+        韵声把个人网盘里的音乐整理成专辑、艺人和歌单。安装时选择音乐目录（默认 music），设置独立的管理员账号和密码。从启动器打开即可自动登录，搜索歌曲、收藏专辑、查看同步歌词。声音从播放设备输出，微服无需连接声卡。
+
+        标准版免费，无需注册，每个实例支持 2 个 Web 配对。专业版和旗舰版还可使用 Windows、macOS、Linux 和 Android 原生客户端。在 Core 管理中可升级或导入授权。
+
+        在同一局域网打开客户端，选择 Core 并核对指纹，按提示输入配对码。Android 也可扫描 Core 管理页中的原生客户端二维码。原生连接默认使用 TCP 7879，填 0 可关闭。应用仅管理员可见，多实例请分别设置不同的端口。
+
+        官网、客户端下载与部署说明：https://ca-x.github.io/yunn-web/
+      keywords: 音乐,播放器,曲库,FLAC,歌单,Android
+      source: https://ca-x.github.io/yunn-web/
       source_author: ca-x
       support_pc: true
       support_mobile: true
@@ -64,4 +71,4 @@ stores:
     skip_if_version_exists: true
     resolve_by_name: false
     name: 韵声
-    summary: 播放本地音乐，支持电脑和手机浏览器。标准版免费，支持 2 个 Web 配对，可选付费升级。
+    summary: 标准版免费，支持 2 个 Web 配对。专业版和旗舰版支持 Windows、macOS、Linux、Android。官网与下载：https://ca-x.github.io/yunn-web/
