@@ -90,8 +90,8 @@ application:
             });
 services:
   core:
-    # upstream: ghcr.io/ca-x/yunn-core:0.3.26
-    image: registry.lazycat.cloud/czyt/ca-x/yunn-core:21f6bf9d00845639
+    # upstream: ghcr.io/ca-x/yunn-core:0.3.28
+    image: registry.lazycat.cloud/czyt/ca-x/yunn-core:c7eaeb4c72321f92
     network_mode: host
     run_as: "10001:10001"
     entrypoint: /usr/local/bin/yunn-core
