@@ -40,8 +40,10 @@ jobs:
           fi
           revision=$(jq -r --arg v "$latest" '.[$v] // empty' .github/core-revisions.json)
           if [[ -z "$revision" ]]; then
-            revision=$(gh api "repos/ca-x/yunn/commits/refs/tags/server-v$latest" --jq .sha 2>/dev/null ||
-              gh api "repos/ca-x/yunn/commits/refs/tags/core-v$latest" --jq .sha)
+            api=repos/ca-x/yunn-web/git
+            id=$(gh api "$api/ref/tags/image-v$latest" --jq 'select(.object.type == "tag") | .object.sha')
+            [[ $id =~ ^[0-9a-f]{40}$ ]]
+            revision=$(gh api "$api/tags/$id" --jq '.message' | sed -n 's/^Yunn source: //p')
           fi
           [[ $revision =~ ^[0-9a-f]{40}$ ]]
           fetch() {
