@@ -19,7 +19,7 @@ release:
     keep_latest: 1000
   use_github_release_notes: false
   store_changelog_format: plain
-  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.21"}}新增原生客户端公网连接开关，默认关闭。公网首次配对需输入配对码，已配对设备可添加同一 Core 的其他地址。Android 支持扫码。官网与客户端下载：https://ca-x.github.io/yunn-web/。{{end}}'
+  changelog_template: '更新韵声至 {{.Version}}。{{if eq .Version "0.3.22"}}新增原生客户端公网连接开关，默认关闭。公网首次配对需输入配对码，已配对设备可添加同一 Core 的其他地址。Android 支持扫码。官网与客户端下载：https://ca-x.github.io/yunn-web/。{{end}}'
 build:
   run_buildscript: false
 images:
